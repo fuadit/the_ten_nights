@@ -126,7 +126,6 @@
             line-height: 1;
         }
         
-        /* Force western style numerical fonts to keep cards crisp */
         .en-num {
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
             font-weight: 700;
@@ -311,7 +310,7 @@
             font-size: 16px;
         }
 
-        /* --- Full Progress Table (Collapsible) --- */
+        /* --- Full Progress Table --- */
         .toggle-view-wrapper {
             margin-top: 4px;
             text-align: center;
@@ -384,7 +383,6 @@
             box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
         }
 
-        /* --- Mobile Responsiveness Adjustments --- */
         @media (max-width: 480px) {
             body {
                 padding: 8px;
@@ -419,7 +417,6 @@
         <p>«ما من أيام العمل الصالح فيهن أحب إلى الله من هذه الأيام العشر»</p>
     </header>
 
-    <!-- Metrics Header Panel -->
     <div class="analytics-container">
         <div class="stat-card">
             <span class="stat-label">الطاعات المنجزة</span>
@@ -438,28 +435,23 @@
         </div>
     </div>
 
-    <!-- Active Navigation Unit -->
     <div class="day-switcher">
         <button class="nav-btn" id="prev-day-btn">➔</button>
         <div class="current-day-title" id="day-display-title">اليوم الأول (١ ذو الحجة)</div>
         <button class="nav-btn" id="next-day-btn">+1</button>
     </div>
 
-    <!-- Active Single-Day Checklist Row -->
     <div class="tasks-list" id="checklist-container"></div>
 
-    <!-- Custom Quest Form Input fields -->
     <div class="input-box-area">
         <input type="text" id="quest-input" placeholder="إضافة طاعة مخصصة للعشر..." maxlength="30">
         <button id="add-quest-btn">إضافة</button>
     </div>
 
-    <!-- Comprehensive Overview Matrix Toggle -->
     <div class="toggle-view-wrapper">
         <button class="primary-toggle-btn" id="toggle-matrix-btn">عرض جدول الالتزام الكامل (الشبكة الكلية)</button>
     </div>
 
-    <!-- Expandable Progress Grid Panel Matrix -->
     <div class="matrix-overlay-panel" id="matrix-panel">
         <table class="matrix-table">
             <thead>
@@ -471,19 +463,23 @@
 </div>
 
 <script>
-    // Runtime Manifest Web Application Configuration System
+    // Sub-folder compatible manifest build configuration
+    const pwaTitle = "العشر";
+    const subFolderRoot = "/the_ten_nights/";
+    
     const myPwaManifest = {
         "name": "مقتفي عبادات عشر ذي الحجة",
-        "short_name": "العشر",
-        "description": "تطبيق لتتبع العبادات في الأيام العشر الأوائل من ذي الحجة",
-        "start_url": ".",
+        "short_name": pwaTitle,
+        "description": "تتتبع العبادات في الأيام العشر الأوائل من ذي الحجة",
+        "start_url": subFolderRoot + "index.html",
+        "scope": subFolderRoot,
         "display": "standalone",
         "background_color": "#0f172a",
-        "theme-color": "#0f172a",
+        "theme_color": "#0f172a",
         "orientation": "portrait-primary",
         "icons": [
             {
-                "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230f172a'/><circle cx='256' cy='256' r='120' fill='none' stroke='%23d4af37' stroke-width='24'/><path d='M256 190 v132 M190 256 h132' stroke='%2310b981' stroke-width='20' stroke-linecap='round'/></svg>",
+                "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%230f172a'/><circle cx='256' cy='256' r='120' fill='none' stroke='%23d4af37' stroke-width='24'/><path d='M256 190 v132 M190 256 h132' stroke='%2310b981' stroke-width='20' stroke-linecap='round'/></svg>",
                 "sizes": "512x512",
                 "type": "image/svg+xml",
                 "purpose": "any maskable"
@@ -498,7 +494,6 @@
     manifestLink.href = manifestURL;
     document.head.appendChild(manifestLink);
 
-    // Initial Core Application Data Set
     const defaultQuests = [
         "صلاة الفجر بالمسجد",
         "صلاة العشاء بالمسجد",
@@ -543,7 +538,7 @@
     }
 
     function loadData() {
-        const data = localStorage.getItem('dhulHijjahTrackerDataV4');
+        const data = localStorage.getItem('dhulHijjahTrackerDataV5');
         if (data) {
             quests = JSON.parse(data);
         } else {
@@ -553,7 +548,7 @@
     }
 
     function saveData() {
-        localStorage.setItem('dhulHijjahTrackerDataV4', JSON.stringify(quests));
+        localStorage.setItem('dhulHijjahTrackerDataV5', JSON.stringify(quests));
     }
 
     function setupDayNavigation() {
@@ -688,17 +683,21 @@
         });
     }
 
-    // High performance background service worker initialization script block
+    // GitHub pages execution patch logic
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            const swCode = `
-                const CACHE_NAME = 'dhul-hijjah-pwa-v4';
-                const ASSETS = ['./', './index.html'];
-                self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))));
-                self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+            const swContent = `
+                const CACHE_NAME = 'dhul-hijjah-pwa-v5';
+                const ASSETS = ['index.html', './'];
+                self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); });
+                self.addEventListener('fetch', e => { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });
             `;
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            const base64Sw = btoa(unescape(encodeURIComponent(swContent)));
+            const dataUrlSw = 'data:application/javascript;base64,' + base64Sw;
+            
+            navigator.serviceWorker.register(dataUrlSw, { scope: subFolderRoot })
+                .then(() => console.log('PWA Ready on GitHub Pages Subfolder'))
+                .catch(err => console.log('Service Worker registration failed: ', err));
         });
     }
 
