@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>مقتفي عبادات عشر ذي الحجة</title>
+    
+    <!-- PWA iOS Support Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="العشر">
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- Google Fonts: Amiri & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gold: #d4af37;
+            --gold-hover: #f3cd4e;
+            --emerald: #10b981;
+            --border: #334155;
+            --panel-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Amiri', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: env(safe-area-inset-top, 12px) 12px env(safe-area-inset-bottom, 12px) 12px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-dark);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+
+        /* --- Quran Verse Styling --- */
+        .quran-verse {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 4px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+            line-height: 1.3;
+        }
+
+        header h1 {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        /* --- Analytics Panel --- */
+        .analytics-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .stat-card.full-width {
+            grid-column: span 2;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        
+        /* Force western style numerical fonts to keep cards crisp */
+        .en-num {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+            font-weight: 700;
+        }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            background: #334155;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(to left, var(--gold), var(--emerald));
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Day Navigation Hub --- */
+        .day-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--panel-bg);
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-btn {
+            background: var(--card-dark);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.15;
+            cursor: not-allowed;
+        }
+
+        .current-day-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--gold);
+            text-align: center;
+        }
+
+        /* --- Daily Checklist Tasks --- */
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .task-item:active {
+            transform: scale(0.985);
+        }
+
+        .task-item.completed {
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.03);
+        }
+
+        .task-right-content {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-grow: 1;
+        }
+
+        .checkbox-mimic {
+            width: 26px;
+            height: 26px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .task-item.completed .checkbox-mimic {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: var(--bg-dark);
+        }
+
+        .task-text {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .delete-task-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            margin-right: 8px;
+        }
+
+        .delete-task-btn:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        /* --- Form Input Area --- */
+        .input-box-area {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-box-area input {
+            flex-grow: 1;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            -webkit-appearance: none;
+        }
+
+        .input-box-area input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .input-box-area button {
+            background: var(--gold);
+            color: var(--bg-dark);
+            font-weight: 700;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* --- Full Progress Table (Collapsible) --- */
+        .toggle-view-wrapper {
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        .primary-toggle-btn {
+            background: transparent;
+            border: 1px dashed var(--gold);
+            color: var(--gold);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .matrix-overlay-panel {
+            display: none;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            overflow-x: auto;
+            margin-top: 4px;
+            -webkit-overflow-scrolling: touch; 
+        }
+
+        .matrix-overlay-panel.visible {
+            display: block;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .matrix-table th, .matrix-table td {
+            padding: 10px 4px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .matrix-table th {
+            color: var(--text-muted);
+            font-weight: 700;
+            min-width: 34px;
+        }
+
+        .matrix-title-cell {
+            text-align: right !important;
+            font-weight: 700;
+            min-width: 130px;
+            white-space: nowrap;
+        }
+
+        .matrix-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 5px;
+            border: 1px solid var(--border);
+            margin: 0 auto;
+        }
+
+        .matrix-dot.active {
+            background-color: var(--emerald);
+            border-color: var(--emerald);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        /* --- Mobile Responsiveness Adjustments --- */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .app-container {
+                border-radius: 20px;
+                padding: 14px;
+                gap: 14px;
+            }
+            .quran-verse {
+                font-size: 28px;
+            }
+            header h1 {
+                font-size: 18px;
+            }
+            .task-item {
+                padding: 12px 14px;
+                border-radius: 14px;
+            }
+            .task-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="quran-verse">«وَالْفَجْرِ * وَلَيَالٍ عَشْرٍ»</div>
+        <h1>مقتفي عبادات عشر ذي الحجة</h1>
+        <p>«ما من أيام العمل الصالح فيهن أحب إلى الله من هذه الأيام العشر»</p>
+    </header>
+
+    <!-- Metrics Header Panel -->
+    <div class="analytics-container">
+        <div class="stat-card">
+            <span class="stat-label">الطاعات المنجزة</span>
+            <span id="stat-completed-count" class="stat-value en-num">0</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">الالتزام العام</span>
+            <span id="stat-pct" class="stat-value en-num" style="color: var(--gold);">0%</span>
+        </div>
+        <div class="stat-card full-width">
+            <span class="stat-label">معدل تعبئة لوحة العشر</span>
+            <span id="stat-ratio" style="font-size: 14px; font-weight: 700;"><span class="en-num">0</span> / <span class="en-num">0</span> طاعة</span>
+            <div class="progress-bar-wrapper">
+                <div id="global-progress-fill" class="progress-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Navigation Unit -->
+    <div class="day-switcher">
+        <button class="nav-btn" id="prev-day-btn">➔</button>
+        <div class="current-day-title" id="day-display-title">اليوم الأول (١ ذو الحجة)</div>
+        <button class="nav-btn" id="next-day-btn">+1</button>
+    </div>
+
+    <!-- Active Single-Day Checklist Row -->
+    <div class="tasks-list" id="checklist-container"></div>
+
+    <!-- Custom Quest Form Input fields -->
+    <div class="input-box-area">
+        <input type="text" id="quest-input" placeholder="إضافة طاعة مخصصة للعشر..." maxlength="30">
+        <button id="add-quest-btn">إضافة</button>
+    </div>
+
+    <!-- Comprehensive Overview Matrix Toggle -->
+    <div class="toggle-view-wrapper">
+        <button class="primary-toggle-btn" id="toggle-matrix-btn">عرض جدول الالتزام الكامل (الشبكة الكلية)</button>
+    </div>
+
+    <!-- Expandable Progress Grid Panel Matrix -->
+    <div class="matrix-overlay-panel" id="matrix-panel">
+        <table class="matrix-table">
+            <thead>
+                <tr id="matrix-header-row"></tr>
+            </thead>
+            <tbody id="matrix-body-row"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Runtime Manifest Web Application Configuration System
+    const myPwaManifest = {
+        "name": "مقتفي عبادات عشر ذي الحجة",
+        "short_name": "العشر",
+        "description": "تطبيق لتتبع العبادات في الأيام العشر الأوائل من ذي الحجة",
+        "start_url": ".",
+        "display": "standalone",
+        "background_color": "#0f172a",
+        "theme-color": "#0f172a",
+        "orientation": "portrait-primary",
+        "icons": [
+            {
+                "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230f172a'/><circle cx='256' cy='256' r='120' fill='none' stroke='%23d4af37' stroke-width='24'/><path d='M256 190 v132 M190 256 h132' stroke='%2310b981' stroke-width='20' stroke-linecap='round'/></svg>",
+                "sizes": "512x512",
+                "type": "image/svg+xml",
+                "purpose": "any maskable"
+            }
+        ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(myPwaManifest)], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = manifestURL;
+    document.head.appendChild(manifestLink);
+
+    // Initial Core Application Data Set
+    const defaultQuests = [
+        "صلاة الفجر بالمسجد",
+        "صلاة العشاء بالمسجد",
+        "قراءة سورة البقرة",
+        "التصدق على الأقل 200 ليرة سورية",
+        "الصيام",
+        "صلاة قيام الليل"
+    ];
+
+    const arabicDays = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
+
+    let quests = [];
+    let currentActiveDay = 1;
+
+    const checklistContainer = document.getElementById('checklist-container');
+    const dayDisplayTitle = document.getElementById('day-display-title');
+    const prevDayBtn = document.getElementById('prev-day-btn');
+    const nextDayBtn = document.getElementById('next-day-btn');
+    
+    const questInput = document.getElementById('quest-input');
+    const addQuestBtn = document.getElementById('add-quest-btn');
+    
+    const toggleMatrixBtn = document.getElementById('toggle-matrix-btn');
+    const matrixPanel = document.getElementById('matrix-panel');
+    const matrixHeaderRow = document.getElementById('matrix-header-row');
+    const matrixBodyRow = document.getElementById('matrix-body-row');
+
+    const statCompletedCount = document.getElementById('stat-completed-count');
+    const statPct = document.getElementById('stat-pct');
+    const statRatio = document.getElementById('stat-ratio');
+    const globalProgressFill = document.getElementById('global-progress-fill');
+
+    function init() {
+        loadData();
+        setupDayNavigation();
+        render();
+        
+        toggleMatrixBtn.addEventListener('click', () => {
+            matrixPanel.classList.toggle('visible');
+            renderMatrix();
+        });
+    }
+
+    function loadData() {
+        const data = localStorage.getItem('dhulHijjahTrackerDataV4');
+        if (data) {
+            quests = JSON.parse(data);
+        } else {
+            quests = defaultQuests.map(name => ({ name: name, history: [], system: true }));
+            saveData();
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('dhulHijjahTrackerDataV4', JSON.stringify(quests));
+    }
+
+    function setupDayNavigation() {
+        prevDayBtn.addEventListener('click', () => {
+            if (currentActiveDay < 10) {
+                currentActiveDay++;
+                render();
+            }
+        });
+        nextDayBtn.addEventListener('click', () => {
+            if (currentActiveDay > 1) {
+                currentActiveDay--;
+                render();
+            }
+        });
+    }
+
+    function calculateStats() {
+        const total = quests.length;
+        if (total === 0) {
+            statCompletedCount.textContent = '0';
+            statPct.textContent = '0%';
+            statRatio.innerHTML = `<span class="en-num">0</span> / <span class="en-num">0</span> طاعة`;
+            globalProgressFill.style.width = '0%';
+            return;
+        }
+
+        let completedChecks = 0;
+        quests.forEach(q => completedChecks += q.history.length);
+        
+        const totalPossibleScore = total * 10;
+        const totalPctValue = Math.round((completedChecks / totalPossibleScore) * 100);
+
+        statCompletedCount.textContent = completedChecks;
+        statPct.textContent = `${totalPctValue}%`;
+        statRatio.innerHTML = `<span class="en-num">${completedChecks}</span> / <span class="en-num">${totalPossibleScore}</span> طاعة`;
+        globalProgressFill.style.width = `${totalPctValue}%`;
+    }
+
+    function render() {
+        calculateStats();
+        
+        dayDisplayTitle.textContent = `اليوم ${arabicDays[currentActiveDay - 1]} (${currentActiveDay} ذو الحجة)`;
+        prevDayBtn.disabled = currentActiveDay === 10;
+        nextDayBtn.disabled = currentActiveDay === 1;
+
+        checklistContainer.innerHTML = '';
+        
+        quests.forEach((quest, index) => {
+            const isCompleted = quest.history.includes(currentActiveDay);
+            
+            const taskItem = document.createElement('div');
+            taskItem.className = `task-item ${isCompleted ? 'completed' : ''}`;
+            
+            const rightContent = document.createElement('div');
+            rightContent.className = 'task-right-content';
+            rightContent.innerHTML = `
+                <div class="checkbox-mimic">✓</div>
+                <span class="task-text">${quest.name}</span>
+            `;
+            
+            rightContent.addEventListener('click', () => {
+                toggleDayState(index, currentActiveDay);
+            });
+            taskItem.appendChild(rightContent);
+
+            if (!quest.system) {
+                const delBtn = document.createElement('button');
+                delBtn.className = 'delete-task-btn';
+                delBtn.textContent = 'حذف';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    removeQuest(index);
+                });
+                taskItem.appendChild(delBtn);
+            }
+
+            checklistContainer.appendChild(taskItem);
+        });
+
+        if(matrixPanel.classList.contains('visible')) {
+            renderMatrix();
+        }
+    }
+
+    function toggleDayState(questIndex, day) {
+        const quest = quests[questIndex];
+        const hIndex = quest.history.indexOf(day);
+        if (hIndex > -1) {
+            quest.history.splice(hIndex, 1);
+        } else {
+            quest.history.push(day);
+        }
+        saveData();
+        render();
+    }
+
+    function addCustomQuest() {
+        const text = questInput.value.trim();
+        if (text === '') return;
+        quests.push({ name: text, history: [], system: false });
+        saveData();
+        render();
+        questInput.value = '';
+    }
+
+    function removeQuest(questIndex) {
+        if (confirm(`هل أنت متأكد من حذف عبادة "${quests[questIndex].name}"؟`)) {
+            quests.splice(questIndex, 1);
+            saveData();
+            render();
+        }
+    }
+
+    function renderMatrix() {
+        let headerHtml = `<th class="matrix-title-cell">العبادة</th>`;
+        for(let i = 1; i <= 10; i++) {
+            headerHtml += `<th class="en-num">Y${i}</th>`;
+        }
+        matrixHeaderRow.innerHTML = headerHtml;
+
+        matrixBodyRow.innerHTML = '';
+        quests.forEach(quest => {
+            const row = document.createElement('tr');
+            let rowCells = `<td class="matrix-title-cell">${quest.name}</td>`;
+            for(let d = 1; d <= 10; d++) {
+                const isActive = quest.history.includes(d) ? 'active' : '';
+                rowCells += `<td><div class="matrix-dot ${isActive}"></div></td>`;
+            }
+            row.innerHTML = rowCells;
+            matrixBodyRow.appendChild(row);
+        });
+    }
+
+    // High performance background service worker initialization script block
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            const swCode = `
+                const CACHE_NAME = 'dhul-hijjah-pwa-v4';
+                const ASSETS = ['./', './index.html'];
+                self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))));
+                self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
